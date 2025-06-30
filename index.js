@@ -8,6 +8,11 @@ app.use(express.json());
 app.use(cors());
 
 
+app.get('/api/server-time', (req, res) => {
+  const now = new Date();
+  const timeString = now.toTimeString().split(' ')[0]; // "HH:MM:SS"
+  res.json({ serverTime: timeString });
+});
 
 app.post("/api/login", async (req, res) => {
   const { username, password } = req.body;
