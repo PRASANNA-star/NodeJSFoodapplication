@@ -2,6 +2,7 @@ const db = require("./db");
 const db2=require('./db2');
 const express = require("express");
 const QRCode = require("qrcode");
+const bcrypt=require("bcrypt");
 const cors = require("cors");
 const app = express();
 app.use(express.json());
