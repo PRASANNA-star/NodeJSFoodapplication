@@ -444,13 +444,17 @@ app.post("/api/meal", (req, res) => {
 
   const current = req.body.current_d;
 
-  const sqlInsert =
+ const sqlInsert =
     "INSERT INTO meal_variety (one,two,three,four,five,current_d) VALUES (?,?,?,?,?,?)";
 
   db.query(sqlInsert, [one, two, three, four, five, current], (err, result) => {
-    console.log("Result", result);
+    if (err) {
+      console.error("Error inserting meal:", err);
+      return res.status(500).json({ message: "Database error", error: err });
+    }
 
-    console.log("Error", err);
+    console.log("Insert result:", result);
+    return res.status(200).json({ message: "Meal inserted successfully" });
   });
 });
 
