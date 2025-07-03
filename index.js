@@ -988,18 +988,42 @@ function removeDuplicates(array, key1, key2) {
     });
   return result;
 }
-app.get("/api/getDataForExcel/:location", (req, res) => {
-  const location = req.params.location;
+// app.get("/api/getDataForExcel/:location", (req, res) => {
+//   const location = req.params.location;
 
-  const sqlGet = "SELECT * FROM food_need WHERE location = ?";
+//   const sqlGet = "SELECT * FROM food_need WHERE location = ?";
 
-  db.query(sqlGet, [location], (err, result) => {
-    let sendResult = removeDuplicates(result, "username", "current_d");
-    res.send(sendResult);
-    console.log("this is result", sendResult);
-    console.log(err);
+//   db.query(sqlGet, [location], (err, result) => {
+//     let sendResult = removeDuplicates(result, "username", "current_d");
+//     res.send(sendResult);
+//     console.log("this is result", sendResult);
+//     console.log(err);
+//   });
+// });
+
+
+// Express route
+
+app.get("/api/getDataForExcel", (req, res) => {
+  const { location, startDate, endDate } = req.query;
+
+  const sql = `
+    SELECT * FROM food_need 
+    WHERE location = ? 
+    ${startDate && endDate ? 'AND current_d BETWEEN ? AND ?' : ''}
+  `;
+
+  const params = [location];
+  if (startDate && endDate) params.push(startDate, endDate);
+
+  db.query(sql, params, (err, result) => {
+    if (err) return res.status(500).send("Database error");
+    const cleaned = removeDuplicates(result, "username", "current_d");
+    res.send(cleaned);
   });
 });
+
+
 
 app.get("/api/lunch/download-qr", async (req, res) => {
   const { location } = req.query;
