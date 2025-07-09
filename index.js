@@ -47,97 +47,119 @@ app.post("/api/login", async (req, res) => {
 });
 
 
+// app.get("/api/getMeal", (req, res) => {
+//   var d = new Date().getDate();
+
+//   var m = new Date().getMonth();
+
+//   var y = new Date().getFullYear();
+
+//   var day = new Date().getDay();
+
+//   var str = "";
+
+//   switch (day) {
+//     case 0:
+//       str += "Sun";
+
+//       break;
+
+//     case 1:
+//       str += "Mon";
+
+//       break;
+
+//     case 2:
+//       str += "Tue";
+
+//       break;
+
+//     case 3:
+//       str += "Wed";
+
+//       break;
+
+//     case 4:
+//       str += "Thu";
+
+//       break;
+
+//     case 5:
+//       str += "Fri";
+
+//       break;
+
+//     case 6:
+//       str += "Sat";
+
+//       break;
+
+//     default:
+//       break;
+//   }
+
+//   if (m === 11) {
+//     m = 12;
+//   } else if (m === 0) {
+//     m = 1;
+//   } else if (m === 1) {
+//     m = 2;
+//   } else if (m === 2) {
+//     m = 3;
+//   } else if (m === 3) {
+//     m = 4;
+//   } else if (m === 4) {
+//     m = 5;
+//   } else if (m === 5) {
+//     m = 6;
+//   } else if (m === 6) {
+//     m = 7;
+//   } else if (m === 7) {
+//     m = 8;
+//   } else if (m === 8) {
+//     m = 9;
+//   } else if (m === 9) {
+//     m = 10;
+//   } else if (m === 10) {
+//     m = 11;
+//   }
+
+//   const date = String(
+//     y + "/" + `${m <= 9 ? "0" + m : m}` + "/" + `${d <= 9 ? "0" + d : d}`
+//   );
+
+//   const current = String(date);
+
+//   const sqlGet = "SELECT * FROM meal_variety WHERE current_d = ?";
+
+//   db.query(sqlGet, [current], (err, result) => {
+//     res.send(result);
+
+//     console.log("this is result", result);
+
+//     console.log(err);
+//   });
+// });
+
+
 app.get("/api/getMeal", (req, res) => {
-  var d = new Date().getDate();
+  // Read `date` from query string
+  const current = req.query.date;
 
-  var m = new Date().getMonth();
-
-  var y = new Date().getFullYear();
-
-  var day = new Date().getDay();
-
-  var str = "";
-
-  switch (day) {
-    case 0:
-      str += "Sun";
-
-      break;
-
-    case 1:
-      str += "Mon";
-
-      break;
-
-    case 2:
-      str += "Tue";
-
-      break;
-
-    case 3:
-      str += "Wed";
-
-      break;
-
-    case 4:
-      str += "Thu";
-
-      break;
-
-    case 5:
-      str += "Fri";
-
-      break;
-
-    case 6:
-      str += "Sat";
-
-      break;
-
-    default:
-      break;
+  if (!current) {
+    return res.status(400).json({ error: "Date query param is required in format YYYY/MM/DD" });
   }
-
-  if (m === 11) {
-    m = 12;
-  } else if (m === 0) {
-    m = 1;
-  } else if (m === 1) {
-    m = 2;
-  } else if (m === 2) {
-    m = 3;
-  } else if (m === 3) {
-    m = 4;
-  } else if (m === 4) {
-    m = 5;
-  } else if (m === 5) {
-    m = 6;
-  } else if (m === 6) {
-    m = 7;
-  } else if (m === 7) {
-    m = 8;
-  } else if (m === 8) {
-    m = 9;
-  } else if (m === 9) {
-    m = 10;
-  } else if (m === 10) {
-    m = 11;
-  }
-
-  const date = String(
-    y + "/" + `${m <= 9 ? "0" + m : m}` + "/" + `${d <= 9 ? "0" + d : d}`
-  );
-
-  const current = String(date);
 
   const sqlGet = "SELECT * FROM meal_variety WHERE current_d = ?";
 
   db.query(sqlGet, [current], (err, result) => {
+    if (err) {
+      console.error("Error querying meal_variety:", err);
+      return res.status(500).json({ error: "Database error" });
+    }
+
+    console.log("Fetched meal data for:", current);
     res.send(result);
-
-    console.log("this is result", result);
-
-    console.log(err);
   });
 });
 
