@@ -449,8 +449,18 @@ app.post("/api/meal", (req, res) => {
 
   db.query(sqlInsert, [one, two, three, four, five, current], (err, result) => {
     if (err) {
+      if (err.code === 'ER_DUP_ENTRY') {
+        return res.status(409).json({
+          message: "Meal for this date has already been filled.",
+          error: err
+        });
+      }
+
       console.error("Error inserting meal:", err);
-      return res.status(500).json({ message: "Database error", error: err });
+      return res.status(500).json({
+        message: "Database error",
+        error: err
+      });
     }
 
     console.log("Insert result:", result);

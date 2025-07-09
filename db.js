@@ -43,7 +43,8 @@ db.getConnection((err, connection) => {
       three VARCHAR(100),
       four VARCHAR(100),
       five VARCHAR(100),
-      current_d VARCHAR(20)
+      current_d VARCHAR(20),
+      UNIQUE KEY unique_date (current_d)
     );
   `;
 
